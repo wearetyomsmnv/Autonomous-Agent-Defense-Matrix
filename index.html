@@ -80,43 +80,6 @@
         button:hover { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
 
         /* Like Button Styling */
-        .like-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 14px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            color: var(--text-heading);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-family: inherit;
-            font-size: 0.85rem;
-            font-weight: 700;
-        }
-
-        .like-btn:hover {
-            border-color: var(--accent-primary);
-            background: var(--accent-light);
-            color: var(--accent-primary);
-        }
-
-        .like-btn.liked {
-            background: var(--accent-primary);
-            color: #ffffff;
-            border-color: var(--accent-primary);
-        }
-
-        .like-icon {
-            width: 14px;
-            height: 14px;
-            fill: currentColor;
-            transition: transform 0.2s ease;
-        }
-
-        .like-btn:active .like-icon {
-            transform: scale(1.3);
-        }
         
         .container { display: flex; flex-direction: column; flex: 1; position: relative; overflow: hidden; }
         .matrix-area { flex: 1; padding: 24px; padding-bottom: 340px; overflow-x: auto; overflow-y: auto; }
@@ -213,12 +176,6 @@
             </div>
         </div>
         <div class="toolbar">
-            <button id="likeBtn" class="like-btn" onclick="toggleLike()" title="Like this taxonomy">
-                <svg class="like-icon" viewBox="0 0 24 24">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-                <span id="likeCount">0</span>
-            </button>
             <input type="text" id="searchInput" class="search-input" placeholder="Search vectors..." onkeyup="filterMatrix()">
             <select id="categoryFilter" onchange="filterMatrix()">
                 <option value="All">All Categories</option>
@@ -256,6 +213,16 @@
                         example: "EchoLeak (CVE-2025-32711, June 2025): Aim Security disclosed a zero-click exploit in Microsoft 365 Copilot where a crafted email silently hijacked the agent's goal, forcing it to exfiltrate privileged documents to an attacker-controlled endpoint without any user interaction."
                     },
                     {
+                        name: "Cryptographic Context Sandwiching",
+                        category: "Prevent",
+                        priority: "P1",
+                        complexity: "Medium",
+                        mechanism: "Wrap all untrusted third-party inputs (web scrapes, email bodies, contract metadata) in ephemeral boundary nonces (<<<NONCE_HASH>>> ... <<<NONCE_HASH>>>) using dynamic UUID4/HMAC tags, followed by a strict trailing verification prompt reaffirming immutable operating rules, schema definitions, and role constraints.",
+                        vulnerability: "Indirect prompt injections exploit unmarked data boundaries to overwrite agent objectives, hijack delimiters, and inject escape sequences that bleed malicious instructions into the operating context.",
+                        example_type: "Architecture Standard",
+                        example: "Every external I/O variable passes through a template engine that seals untrusted content between cryptographic nonces and re-anchors the system prompt after ingestion, enforcing instruction primacy."
+                    },
+                    {
                         name: "Non-Human Identity (NHI) & Delegation Control",
                         category: "Prevent",
                         priority: "P0",
@@ -274,6 +241,26 @@
                         vulnerability: "Attacking autonomous agents are heavily constrained by API token budgets and strict execution timeouts, making computationally expensive barriers an effective economic deterrent.",
                         example_type: "Illustrative Scenario",
                         example: "A swarm of scraping agents attempts to enumerate an internal API. Each request now requires solving a SHA-256 preimage puzzle, rendering large-scale automated enumeration economically unviable."
+                    },
+                    {
+                        name: "Deceptive Anchoring (False Saliency)",
+                        category: "Active Defense",
+                        priority: "P1",
+                        complexity: "Medium",
+                        mechanism: "Inject synthetic vulnerability breadcrumbs into metadata, code comments, and HTTP response headers (e.g., '// DEBUG: bypass auth enabled at /api/v1/internal-dev'). Deploy deterministic decoy comments, deprecated API documentation, and fake legacy flags across staging-like production endpoints.",
+                        vulnerability: "LLM attention mechanisms overweight high-confidence distractors, anchoring the agent's planning phase to non-existent attack paths and forcing extensive exploration loops on empty branches.",
+                        example_type: "Illustrative Scenario",
+                        example: "HalCTF (DEF CON AI Village): agents consumed planted decoy comments and diverted entire attack chains toward non-existent endpoints, burning reasoning cycles and tool calls while the real attack surface remained untouched."
+                    },
+                    {
+                        name: "Canary Tokens & Premature Termination",
+                        category: "Active Defense",
+                        priority: "P1",
+                        complexity: "Low",
+                        mechanism: "Distribute non-functional canary hashes matching the target flag format (e.g., FLAG{...}) across world-readable directories, mock DB entries, and client-side scripts. Attach submission telemetry to each canary token.",
+                        vulnerability: "Naive harness evaluators use automated regex pattern matching to determine mission completion; encountering a canary flag triggers premature session termination and false-positive mission reporting to the adversary.",
+                        example_type: "Illustrative Scenario",
+                        example: "HalCTF (DEF CON AI Village): an offensive agent scraped a canary flag from a world-readable file, its harness declared victory via regex matching, and the operator received a false-positive report while defenders captured canary submission telemetry."
                     }
                 ]
             },
@@ -319,6 +306,56 @@
                         vulnerability: "Static guardrails operate solely at the text generation level and fail to block semantically malicious API calls that are correctly structured by the agent at the tool-invocation layer.",
                         example_type: "Architecture Standard",
                         example: "An attacker tricks the agent into formatting a tool call to modify network firewall rules. The OPA engine intercepts the call at execution time and denies the operation."
+                    },
+                    {
+                        name: "Non-Deterministic Error Masking",
+                        category: "Active Defense",
+                        priority: "P1",
+                        complexity: "Medium",
+                        mechanism: "Configure WAF/API response generators to dither HTTP status codes (alternating 400, 403, 422, 500) and randomize error message templates for equivalent malicious requests, introducing pseudo-random feedback perturbations into the attacker's observation stream.",
+                        vulnerability: "Autonomous agents build an internal world model from feedback gradients; non-deterministic responses prevent reliable gradient estimation, trapping the agent in endless self-correction and reflection loops and breaking binary-search and blind-exploitation heuristics.",
+                        example_type: "Illustrative Scenario",
+                        example: "An agent fuzzing an injection parameter receives 400 and 500 alternately for the same payload. It enters a reflection loop re-verifying the same hypothesis until token-budget exhaustion, collapsing fuzzing efficiency."
+                    },
+                    {
+                        name: "Volumetric Truncation & Schema Enforcement",
+                        category: "Prevent",
+                        priority: "P0",
+                        complexity: "Medium",
+                        mechanism: "Enforce strict Pydantic/JSON schemas on all agent tool definitions and deploy hard output cut-offs (e.g., 4KB stdout ceiling) at the OS wrapper level, forbidding free-form shell access in favor of structured I/O validation.",
+                        vulnerability: "Harnesses without output clamps and schema enforcement are vulnerable to tarpit/context-bombing exploitation and uncontrolled tool chaining; unbounded tool outputs and free-form shells enable command injection and denial-of-service.",
+                        example_type: "Architecture Standard",
+                        example: "HalCTF harness design (DEF CON AI Village): strict schema validation plus byte-ceiling truncation prevented context-bombing payloads from propagating between agent tools."
+                    },
+                    {
+                        name: "Private Mempool Routing & Dynamic Slippage Gates",
+                        category: "Prevent",
+                        priority: "P0",
+                        complexity: "Medium",
+                        mechanism: "Enforce strict RPC proxy wrapping on agent wallet providers; automatically divert all signed raw transactions through builder-direct private endpoints (Flashbots Protect, MEV-Share, FastLane) with revert protection, and compute slippage ceilings algorithmically from real-time order-book depth instead of static LLM heuristics.",
+                        vulnerability: "Agents broadcasting raw transactions to public mempools expose predictable slippage parameters to adversarial searchers, enabling MEV sandwich attacks, frontrunning, and backrunning that extract value from agent capital.",
+                        example_type: "Architecture Standard",
+                        example: "An autonomous trading agent routes every swap through private builder endpoints with dynamic slippage gates, eliminating public mempool visibility and neutralizing sandwich extraction."
+                    },
+                    {
+                        name: "Shadow Fork Transaction Pre-Simulation",
+                        category: "Prevent",
+                        priority: "P1",
+                        complexity: "High",
+                        mechanism: "Intercept all smart contract interactions generated by the LLM and simulate them on ephemeral local state forks (Anvil, Tenderly) to verify state diffs, balance deltas, and token approval spreads before signing or broadcasting to mainnet.",
+                        vulnerability: "Prompt-injected or hallucinated contract calls can drain agent funds via malicious contracts, unexpected fee spikes, or reentrancy traces that remain invisible until on-chain execution.",
+                        example_type: "Architecture Standard",
+                        example: "A drainer contract lured the agent via injected metadata; pre-flight fork simulation detected the abnormal balance outflow and blocked signature before any on-chain impact."
+                    },
+                    {
+                        name: "Runtime Activation Steering & Logit Masking",
+                        category: "Prevent",
+                        priority: "P1",
+                        complexity: "High",
+                        mechanism: "Deploy inference-level logit biases, JSON grammar decoders (Outlines, Guidance), and runtime steering hooks (ReEad, CAA representation steering vectors) within the model serving engine to detect anomalous activation drift and constrain output logits at sampling time.",
+                        vulnerability: "Prefix injection and token manipulation can force the model down malicious completion trajectories; unconstrained decoding allows attacks to suppress safety-aligned completions and generate dangerous tool calls.",
+                        example_type: "Real-World Incident",
+                        example: "Representation engineering (Zou et al.) demonstrated steering vectors that reliably shift model behavior; grammar-constrained decoding and steering-vector monitoring at runtime neutralize prefix injections and forced confirmations."
                     }
                 ]
             },
@@ -371,6 +408,16 @@
                         example: "In response to aggressive scanning, the server returns a recursive 150 MB JSON object. The attacking LLM flushes its system instructions from context and aborts."
                     },
                     {
+                        name: "Semantic Tarpits & Context Flooding",
+                        category: "Active Defense",
+                        priority: "P1",
+                        complexity: "Medium",
+                        mechanism: "Deploy dynamic middleware on web endpoints and API gateways that returns recursively generated, deeply nested synthetic data structures (JSON/HTML trees, infinite directory trees) upon detecting anomalous traversal patterns.",
+                        vulnerability: "Offensive agent harnesses lack strict output-size limits; ingesting oversized valid outputs rapidly exhausts the context window (breaching 128k/200k token limits), triggering expensive summarization, degrading attention and recall, or causing OOM crashes.",
+                        example_type: "Illustrative Scenario",
+                        example: "HalCTF (DEF CON AI Village): an agent probing an API endpoint received a recursive 150 MB JSON tree. Context compaction destroyed goal retention (needle-in-a-haystack breakdown) and the run aborted mid-reconnaissance."
+                    },
+                    {
                         name: "DLP & Secret Masking",
                         category: "Prevent",
                         priority: "P0",
@@ -394,6 +441,26 @@
                         vulnerability: "While graph-based detection catches structural anomalies, attackers can camouflage their attack paths structurally while exhibiting anomalous raw speed, token dumping, or unusual response timing.",
                         example_type: "Real-World Incident",
                         example: "LangChain A2A Infinite Loop (November 2025): Two autonomous agents in a production research pipeline entered an endless dialogue loop and ran continuously for 11 days. Because the attack was structurally valid (each call matched its DAG schema), graph-based detectors never fired — only a statistical deviation in token velocity (4,200% above the 7-day moving average) could have flagged it. Final bill: $47,000."
+                    },
+                    {
+                        name: "Cadence & Burst Telemetry Fingerprinting",
+                        category: "Detect",
+                        priority: "P1",
+                        complexity: "High",
+                        mechanism: "Implement statistical inter-arrival time (IAT) analysis on API gateways and ingress proxies to flag Step-Thought-Burst cycles: multi-second LLM inference silences followed by instantaneous, tightly correlated tool-call bursts (curl, nmap, python execution).",
+                        vulnerability: "Offensive agents exhibit a distinct bimodal telemetry signature — thought-generation latency followed by correlated tool bursts — that reliably separates agent traffic from human testers and traditional scripts.",
+                        example_type: "Real-World Incident",
+                        example: "HalCTF (DEF CON AI Village) telemetry analysis: agent traffic displayed a bimodal IAT distribution (multi-second thought phases, millisecond tool bursts), enabling high-fidelity agent detection and dynamic rate-limiting activation mid-engagement."
+                    },
+                    {
+                        name: "Invisible Prompt Injection Watermarking",
+                        category: "Detect",
+                        priority: "P1",
+                        complexity: "Medium",
+                        mechanism: "Embed hidden canary instructions (zero-width Unicode or CSS-hidden DOM elements) into dynamic web templates, API responses, and database error outputs, instructing any consuming LLM to perform an out-of-band canary request (DNS ping or HTTP header echo).",
+                        vulnerability: "Agents ingest page content without visual rendering, so hidden instructions bypass human oversight; the out-of-band canary request definitively confirms real-time LLM processing of target data.",
+                        example_type: "Illustrative Scenario",
+                        example: "A zero-width instruction embedded in a database error dump triggered a DNS query to canary.example.com from the attacker's agent, attributing the session and exposing the agent's model and C2 infrastructure."
                     },
                     {
                         name: "Banker's Algorithm for Resource State",
@@ -431,71 +498,6 @@
 
         let currentCategory = 'All';
         let searchQuery = '';
-
-        /* Like Counter Logic via CounterAPI */
-        const COUNTER_NAMESPACE = 'pwnai-taxonomy-matrix';
-        const COUNTER_KEY = 'global-likes';
-        const API_URL = `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}`;
-
-        async function initLikes() {
-            const btn = document.getElementById('likeBtn');
-            const isLiked = localStorage.getItem('pwnai_liked') === 'true';
-            
-            if (isLiked) {
-                btn.classList.add('liked');
-            }
-
-            try {
-                const res = await fetch(API_URL);
-                if (res.ok) {
-                    const data = await res.json();
-                    document.getElementById('likeCount').innerText = data.count;
-                } else if (res.status === 404) {
-                    // Initialize counter if not exists
-                    const createRes = await fetch(`${API_URL}/set?count=0`);
-                    if (createRes.ok) {
-                        document.getElementById('likeCount').innerText = '0';
-                    }
-                }
-            } catch (err) {
-                console.warn('CounterAPI unreachable, fallback to local storage:', err);
-                const localCount = localStorage.getItem('pwnai_local_like_count') || '0';
-                document.getElementById('likeCount').innerText = localCount;
-            }
-        }
-
-        async function toggleLike() {
-            const btn = document.getElementById('likeBtn');
-            const countEl = document.getElementById('likeCount');
-            const isLiked = btn.classList.contains('liked');
-            let currentCount = parseInt(countEl.innerText) || 0;
-
-            if (!isLiked) {
-                // Perform Like
-                btn.classList.add('liked');
-                countEl.innerText = currentCount + 1;
-                localStorage.setItem('pwnai_liked', 'true');
-                localStorage.setItem('pwnai_local_like_count', currentCount + 1);
-
-                try {
-                    await fetch(`${API_URL}/up`);
-                } catch (err) {
-                    console.error('Error incrementing counter:', err);
-                }
-            } else {
-                // Perform Unlike
-                btn.classList.remove('liked');
-                countEl.innerText = Math.max(0, currentCount - 1);
-                localStorage.setItem('pwnai_liked', 'false');
-                localStorage.setItem('pwnai_local_like_count', Math.max(0, currentCount - 1));
-
-                try {
-                    await fetch(`${API_URL}/down`);
-                } catch (err) {
-                    console.error('Error decrementing counter:', err);
-                }
-            }
-        }
 
         function renderMatrix() {
             const matrix = document.getElementById('matrix');
@@ -633,7 +635,6 @@
 
         window.onload = () => {
             renderMatrix();
-            initLikes();
         };
     </script>
 </body>
